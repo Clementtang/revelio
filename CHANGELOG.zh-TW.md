@@ -37,6 +37,8 @@
 ### 安全性
 
 - Pillow 最低版本提高到 `>=13.0.0`，lockfile 由 12.1.1 升到 13.0.0，納入上游對已知影像解碼漏洞的修正；不看 `uv.lock` 的安裝方式也受保護
+- 升級 lockfile 中其他已有修正版的相依套件（urllib3、certifi、mcp 1.30.0、starlette 等）；PyTorch 不在這次範圍，另外處理
+- 提高 `requests`（`>=2.33.0`）與 `mcp`（`>=1.30.0,<2`，因為 2.x 搬動了 `mcp.server.fastmcp`）的下限，並加入 uv constraints，避免重新鎖定時間接相依退回修正前的版本
 
 ## [0.6.0] - 2026-08
 

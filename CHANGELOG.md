@@ -37,6 +37,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Security
 
 - Raise the Pillow floor to `>=13.0.0` and lock 13.0.0 (was 12.1.1), picking up upstream fixes for known image-decoding vulnerabilities; installs that ignore `uv.lock` are covered too
+- Upgrade the other locked dependencies with published fixes (urllib3, certifi, mcp 1.30.0, starlette, and others); PyTorch is not part of this change and is tracked separately
+- Raise the floors for `requests` (`>=2.33.0`) and `mcp` (`>=1.30.0,<2`, since 2.x moved `mcp.server.fastmcp`), and add uv constraints so indirect dependencies cannot be re-locked below the fixed versions
 
 ## [0.6.0] - 2026-08
 
