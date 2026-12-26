@@ -33,6 +33,9 @@ constraint-dependencies = [
     "python-multipart>=0.0.31",
     "setuptools>=84.1.0",
     "starlette>=1.3.1",
+    # 2.13.0 matches 2.10.0 OCR output exactly; 2.16.0 changes some recognized text
+    # on Apple Silicon, so re-run an OCR comparison before moving further.
+    "torch>=2.13.0",
     "urllib3>=2.8.0",
 ]
 

@@ -37,7 +37,8 @@
 ### 安全性
 
 - Pillow 最低版本提高到 `>=13.0.0`，lockfile 由 12.1.1 升到 13.0.0，納入上游對已知影像解碼漏洞的修正；不看 `uv.lock` 的安裝方式也受保護
-- 升級 lockfile 中其他已有修正版的相依套件（urllib3、certifi、mcp 1.30.0、starlette 等）；PyTorch 不在這次範圍，另外處理
+- 升級 lockfile 中其他已有修正版的相依套件（urllib3、certifi、mcp 1.30.0、starlette 等）
+- PyTorch 由 2.10.0 升到 2.13.0，torchvision 升到 0.28.0，修正 GHSA-rrmf-rvhw-rf47；比對用圖片的 OCR 輸出沒有改變。Linux 上 lockfile 內的 CUDA 函式庫由 12 換成 13
 - 提高 `requests`（`>=2.33.0`）與 `mcp`（`>=1.30.0,<2`，因為 2.x 搬動了 `mcp.server.fastmcp`）的下限，並加入 uv constraints，避免重新鎖定時間接相依退回修正前的版本
 
 ## [0.6.0] - 2026-08
