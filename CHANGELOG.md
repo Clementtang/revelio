@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Local image reads share the 25 MB size cap used for URL fetches
 - Base64 tool accepts wrapped payloads and `data:*;base64,` data URLs
 
+### Security
+
+- Raise the Pillow floor to `>=13.0.0` and lock 13.0.0 (was 12.1.1), picking up upstream fixes for known image-decoding vulnerabilities; installs that ignore `uv.lock` are covered too
+
 ## [0.6.0] - 2026-08
 
 ### Added
