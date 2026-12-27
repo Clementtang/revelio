@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Table verification reports now state which pages were covered and warn when only part of the PDF was verified; the skill recommends `--pages` for interactive use, based on a measured 61-page run
+
 ## [0.6.1] - 2026-08
 
 ### Added

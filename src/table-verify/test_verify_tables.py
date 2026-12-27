@@ -55,3 +55,25 @@ def test_build_report_should_collapse_unverifiable_tables():
 def test_parse_page_range_is_one_based_inclusive():
     assert parse_page_range("5") == [4]
     assert parse_page_range("4-6") == [3, 4, 5]
+
+
+def test_build_report_should_warn_when_only_some_pages_were_verified():
+    entries = [{"token": "1234", "table": 0, "row": "| cash | 1234 |"}]
+    report, count = build_report(
+        "a.pdf", "a.md", entries, {}, tables_seen=0, pages=[3, 4, 5], page_count=61
+    )
+    assert "驗證範圍：第 4-6 頁 / 共 61 頁" in report
+    assert "只驗證部分頁面" in report
+    # Small tables stay in the suspect list even when their page was never read.
+    assert count == 1
+
+
+def test_build_report_should_show_single_page_when_range_is_one_page():
+    report, _ = build_report("a.pdf", "a.md", [], {}, tables_seen=0, pages=[4], page_count=61)
+    assert "驗證範圍：第 5 頁 / 共 61 頁" in report
+
+
+def test_build_report_should_not_warn_when_all_pages_were_verified():
+    report, _ = build_report("a.pdf", "a.md", [], {}, tables_seen=0, page_count=61)
+    assert "驗證範圍：全部 61 頁" in report
+    assert "只驗證部分頁面" not in report

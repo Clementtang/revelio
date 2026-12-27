@@ -41,7 +41,7 @@ opendataloader-pdf 輸出後，自動比對關鍵數字，把「人工抽查」�
 3. 獨立辨識：pymupdf 200dpi 渲染各頁，surya LayoutPredictor 找表格 bbox（需 `SURYA_GUIDED_LAYOUT=false`），裁切後 RecognitionPredictor 輸出 HTML 表格，抽出數字
 4. 比對：逐頁把 markdown 數字集合與 surya 數字集合對照，markdown 有而 surya 讀不到（或讀出不同值）的數字列為可疑
 5. 輸出：驗證報告（頁碼、可疑數字、surya 讀到的值、信心分數），附在轉換結果旁；不改動轉換輸出本身
-6. 效能預算：單頁 15 至 30 秒（版面偵測 13 秒加逐表辨識數秒），只在使用者同意時付出
+6. 效能預算：表格稀疏的頁面單頁 15 至 30 秒（版面偵測 13 秒加逐表辨識數秒）；表格密集的財報實測約 1 至 2.5 分鐘一頁，61 頁約 2 小時 20 分（2026-08-22 實跑）。互動場景用 `--pages` 限定頁面，只在使用者同意時付出
 
 ## Feature 2：CID 偵測自動化（已由 ADR-004 實現，移出範圍）
 
