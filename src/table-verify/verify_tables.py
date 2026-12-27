@@ -67,7 +67,9 @@ def markdown_table_numbers(md_text: str) -> list[dict]:
     return entries
 
 
-def surya_read_pdf(pdf_path: str, dpi: int, pages: list[int] | None) -> tuple[dict[str, float], int]:
+def surya_read_pdf(
+    pdf_path: str, dpi: int, pages: list[int] | None
+) -> tuple[dict[str, float], int, int]:
     """Independent read: numeric tokens found in table regions, with min confidence seen."""
     import pymupdf
     from PIL import Image
@@ -103,7 +105,7 @@ def surya_read_pdf(pdf_path: str, dpi: int, pages: list[int] | None) -> tuple[di
                     score = confidence if confidence is not None else 1.0
                     tokens[token] = score if known is None else min(known, score)
         print(f"  page {index + 1}: {len(boxes)} table(s)", file=sys.stderr, flush=True)
-    return tokens, tables_seen
+    return tokens, tables_seen, doc.page_count
 
 
 def decimal_loss_candidates(token: str, surya_tokens: dict[str, float]) -> list[str]:
@@ -120,7 +122,13 @@ UNVERIFIABLE_MIN_NUMBERS = 10
 
 
 def build_report(
-    pdf_path: str, md_path: str, entries: list[dict], surya_tokens: dict[str, float], tables_seen: int
+    pdf_path: str,
+    md_path: str,
+    entries: list[dict],
+    surya_tokens: dict[str, float],
+    tables_seen: int,
+    pages: list[int] | None = None,
+    page_count: int | None = None,
 ) -> tuple[str, int]:
     per_table: dict[int, list[dict]] = {}
     for entry in entries:
@@ -155,17 +163,30 @@ def build_report(
         token for token in surya_tokens if all(e["token"] != token for e in entries)
     )
 
+    if pages is None:
+        coverage = f"全部 {page_count} 頁" if page_count else "全部頁面"
+        caveat = ""
+    else:
+        shown = f"{pages[0] + 1}-{pages[-1] + 1}" if len(pages) > 1 else str(pages[0] + 1)
+        total = f" / 共 {page_count} 頁" if page_count else ""
+        coverage = f"第 {shown} 頁{total}"
+        caveat = (
+            "注意：本次只驗證部分頁面，未驗證頁面的表格數字無從確認，"
+            "可能列在下方「可疑數字」或「無法交叉驗證的表格」，不代表那些數字有問題。\n"
+        )
+
     lines = [
         "# 表格數字驗證報告",
         "",
         f"來源 PDF：`{pdf_path}`",
         f"轉換輸出：`{md_path}`",
+        f"驗證範圍：{coverage}",
         f"驗證引擎：surya v2（獨立辨識 {tables_seen} 個表格區域，讀到 {len(surya_tokens)} 個相異數字）",
         f"轉換輸出的表格數字：{len(entries)} 個（相異值 {len({e['token'] for e in entries})} 個）",
         "",
         "此報告只標記可疑數字，不修改轉換輸出。可疑代表兩個引擎讀出的結果不一致，",
         "需要人工對照原始 PDF 判定哪邊正確。",
-        "",
+        caveat,
     ]
     if suspects:
         lines += [
@@ -233,10 +254,12 @@ def main() -> int:
 
     started = time.time()
     pages = parse_page_range(args.pages) if args.pages else None
-    surya_tokens, tables_seen = surya_read_pdf(args.pdf, args.dpi, pages)
+    surya_tokens, tables_seen, page_count = surya_read_pdf(args.pdf, args.dpi, pages)
     print(f"surya read: {time.time() - started:.0f}s", file=sys.stderr)
 
-    report, suspect_count = build_report(args.pdf, args.markdown, entries, surya_tokens, tables_seen)
+    report, suspect_count = build_report(
+        args.pdf, args.markdown, entries, surya_tokens, tables_seen, pages, page_count
+    )
     output = Path(args.output) if args.output else Path(args.markdown + ".verify.md")
     output.write_text(report)
     if args.dump_tokens:
