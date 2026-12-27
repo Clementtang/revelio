@@ -159,7 +159,8 @@ opendataloader_pdf.convert(
 轉換完成後，若輸出含表格且文件屬於數字敏感場景（財報、報價、統計），詢問使用者是否執行表格驗證：
 
 > 轉換完成。要不要跑表格數字驗證？（surya v2 本地模型獨立重讀 PDF 表格區域，
-> 交叉比對轉換輸出的數字並標記不一致，約每頁 15 至 30 秒，全程本地）
+> 交叉比對轉換輸出的數字並標記不一致，全程本地。表格密集的頁面約 1 至 2 分鐘一頁，
+> 建議用 `--pages` 限定關鍵報表頁；整份文件驗證屬批次等級，61 頁財報實測約 2 小時 20 分）
 
 使用者同意後執行（需要 `~/surya-env`，安裝方式見 `docs/research/surya-v2-local-test.md`）：
 
@@ -167,8 +168,10 @@ opendataloader_pdf.convert(
 VERIFY_DIR="${REVELIO_MCP_DIR:-$HOME/revelio/src/mcp-server}/../table-verify"
 source ~/surya-env/bin/activate && SURYA_GUIDED_LAYOUT=false \
   python3 "$VERIFY_DIR/verify_tables.py" "$pdf_path" "$converted_md" \
-  -o "$converted_md.verify.md"
+  --pages 4-9 -o "$converted_md.verify.md"
 ```
+
+`--pages` 為 1-based 範圍（省略則驗證整份文件）。互動場景預設限定報表頁；整份驗證請改用背景執行，並提醒使用者所需時間。
 
 驗證報告只標記可疑數字（含「疑似小數點丟失」線索與信心分數），不會修改轉換輸出。報告本身不含文件全文，但含個別數字與所在列節錄，回報給使用者時同樣遵守步驟 4 的隱私規則：告知報告路徑與可疑筆數即可，內容待使用者同意才讀取。使用者婉拒驗證時，提醒重要數字建議人工抽查。
 
